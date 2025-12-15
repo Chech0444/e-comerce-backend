@@ -34,8 +34,6 @@ public class AuthService {
         return user;
     }
 
-
-
     public List<User> listar(){
         return repository.findAll();
     }

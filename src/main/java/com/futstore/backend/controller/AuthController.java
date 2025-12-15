@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.futstore.backend.entity.User;
+import com.futstore.backend.security.JwtUtil;
 import com.futstore.backend.service.AuthService;
 
 @RestController
@@ -23,13 +24,14 @@ public class AuthController {
     @Autowired
     private AuthService service;
 
+    @Autowired
+    private JwtUtil jwtUtil;
+
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
         String resultado = service.register(user);
         return ResponseEntity.ok(Map.of("message", resultado));
     }
-
-
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
@@ -39,9 +41,11 @@ public class AuthController {
         User user = service.login(email, password);
 
         if(user != null){
+            String token = jwtUtil.generarToken(user);
             return ResponseEntity.ok(Map.of(
                 "message", "Login exitoso",
-                "user", user
+                "user", user,
+                "token", token
             ));
         } else {
             return ResponseEntity.status(400).body(Map.of(
@@ -49,7 +53,6 @@ public class AuthController {
             ));
         }
     }
-
 
     @GetMapping
     public List<User> listar(){
